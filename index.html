@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechBazaar - Premium Electronics & More</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 320px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 25px;
+            height: 100vh;
+            overflow-y: auto;
+            position: fixed;
+            left: 0;
+            top: 0;
+            border-right: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 8px 0 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .logo h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .logo p {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .product-item {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .product-item:hover::before {
+            left: 100%;
+        }
+
+        .product-item:hover {
+            transform: translateY(-5px);
+            border-color: #3498db;
+            box-shadow: 0 10px 30px rgba(52, 152, 219, 0.3);
+        }
+
+        .product-item.active {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border-color: #3498db;
+        }
+
+        .product-item.active .product-name,
+        .product-item.active .product-price,
+        .product-item.active .category {
+            color: white;
+        }
+
+        .product-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .product-price {
+            color: #27ae60;
+            font-weight: 700;
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .category {
+            color: #7f8c8d;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 320px;
+            padding: 30px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 25px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .store-title h1 {
+            color: #2c3e50;
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .store-title p {
+            color: #7f8c8d;
+            font-size: 16px;
+        }
+
+        .cart-info {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Product Display */
+        .product-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            height: calc(100vh - 200px);
+        }
+
+        .product-image-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-image {
+            width: 100%;
+            max-width: 450px;
+            height: 350px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 3px solid white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .product-image:hover img {
+            transform: scale(1.05);
+        }
+
+        .image-caption {
+            text-align: center;
+        }
+
+        .image-caption h3 {
+            color: #2c3e50;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .image-caption .category {
+            color: #7f8c8d;
+            font-size: 16px;
+            justify-content: center;
+        }
+
+        .product-details {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-header h2 {
+            color: #2c3e50;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .product-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .brand {
+            background: #3498db;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .rating {
+            color: #f39c12;
+            font-weight: 600;
+        }
+
+        .price-section {
+            margin: 25px 0;
+        }
+
+        .current-price {
+            font-size: 42px;
+            color: #27ae60;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .original-price {
+            color: #95a5a6;
+            text-decoration: line-through;
+            font-size: 20px;
+            margin-left: 10px;
+        }
+
+        .discount {
+            background: #e74c3c;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-left: 15px;
+        }
+
+        .features {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+        }
+
+        .features h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .features ul {
+            list-style: none;
+        }
+
+        .features li {
+            padding: 10px 0;
+            color: #34495e;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .features li:last-child {
+            border-bottom: none;
+        }
+
+        .features li i {
+            color: #27ae60;
+            font-size: 14px;
+        }
+
+        .description {
+            color: #5d6d7e;
+            line-height: 1.7;
+            font-size: 16px;
+            margin: 20px 0;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .add-to-cart {
+            flex: 2;
+            background: linear-gradient(135deg, #27ae60, #219a52);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+        }
+
+        .add-to-cart:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(39, 174, 96, 0.6);
+        }
+
+        .buy-now {
+            flex: 1;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        .buy-now:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.6);
+        }
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="logo">
+        <h1>🛍️ TechBazaar</h1>
+        <p>Premium Products • Best Prices</p>
+    </div>
+
+    <div class="product-item active" onclick="showProduct('iphone')">
+        <div class="product-name"><i class="fas fa-mobile-alt"></i> iPhone 15 Pro</div>
+        <div class="product-price">₹79,999</div>
+        <div class="category"><i class="fas fa-tag"></i> Apple • Electronics</div>
+    </div>
+
+    <div class="product-item" onclick="showProduct('samsung')">
+        <div class="product-name"><i class="fas fa-mobile"></i> Samsung S24 Ultra</div>
+        <div class="product-price">₹69,999</div>
+        <div class="category"><i class="fas fa-tag"></i> Samsung • Electronics</div>
+    </div>
+
+    <div class="product-item" onclick="showProduct('nike')">
+        <div class="product-name"><i class="fas fa-shoe-prints"></i> Nike Air Max</div>
+        <div class="product-price">₹4,999</div>
+        <div class="category"><i class="fas fa-tag"></i> Nike • Footwear</div>
+    </div>
+
+    <div class="product-item" onclick="showProduct('macbook')">
+        <div class="product-name"><i class="fas fa-laptop"></i> MacBook Pro</div>
+        <div class="product-price">₹1,29,999</div>
+        <div class="category"><i class="fas fa-tag"></i> Apple • Electronics</div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header">
+        <div class="store-title">
+            <h1>Welcome to TechBazaar</h1>
+            <p>Discover amazing products at unbeatable prices</p>
+        </div>
+        <div class="cart-info">
+            <i class="fas fa-shopping-cart"></i>
+            <span id="cart-count">Cart: 0 items | ₹0</span>
+        </div>
+    </div>
+
+    <!-- Product Display -->
+    <div class="product-display">
+        <!-- Product Image Section -->
+        <div class="product-image-section">
+            <div class="product-image">
+                <img src="https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8aXBob25lJTIwMTV8ZW58MHx8MHx8fDA%3D" alt="iPhone 15" id="product-img">
+            </div>
+            <div class="image-caption">
+                <h3 id="product-name">iPhone 15 Pro</h3>
+                <div class="category" id="product-category">
+                    <i class="fas fa-tag"></i> Apple • Electronics
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Details Section -->
+        <div class="product-details">
+            <div>
+                <div class="product-header">
+                    <h2 id="product-title">iPhone 15 Pro</h2>
+                    <div class="product-meta">
+                        <span class="brand" id="product-brand">APPLE</span>
+                        <span class="rating"><i class="fas fa-star"></i> 4.8 • 2.4K reviews</span>
+                    </div>
+                </div>
+
+                <div class="price-section">
+                    <div class="current-price">
+                        ₹79,999 <span class="original-price">₹89,999</span>
+                        <span class="discount">11% OFF</span>
+                    </div>
+                </div>
+
+                <div class="features">
+                    <h4><i class="fas fa-bolt"></i> Key Features</h4>
+                    <ul id="product-features">
+                        <li><i class="fas fa-check"></i> A17 Pro Chip with 6-core GPU</li>
+                        <li><i class="fas fa-check"></i> 48MP Pro camera system</li>
+                        <li><i class="fas fa-check"></i> 6.1" Super Retina XDR display</li>
+                        <li><i class="fas fa-check"></i> Dynamic Island innovation</li>
+                        <li><i class="fas fa-check"></i> All-day battery life</li>
+                    </ul>
+                </div>
+
+                <p class="description" id="product-description">
+                    Experience the ultimate smartphone with iPhone 15 Pro. Featuring aerospace-grade titanium design, powerful A17 Pro chip, and advanced camera system for professional-quality photos and videos.
+                </p>
+            </div>
+
+            <div class="action-buttons">
+                <button class="add-to-cart" onclick="addToCart()">
+                    <i class="fas fa-shopping-cart"></i> ADD TO CART
+                </button>
+                <button class="buy-now" onclick="buyNow()">
+                    <i class="fas fa-bolt"></i> BUY NOW
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let cartCount = 0;
+    let totalAmount = 0;
+    let currentProduct = 'iphone';
+
+    const products = {
+        'iphone': {
+            name: 'iPhone 15 Pro',
+            title: 'iPhone 15 Pro',
+            brand: 'APPLE',
+            price: 79999,
+            originalPrice: 89999,
+            category: 'Apple • Electronics',
+            description: 'Experience the ultimate smartphone with iPhone 15 Pro. Featuring aerospace-grade titanium design, powerful A17 Pro chip, and advanced camera system for professional-quality photos and videos.',
+            image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8aXBob25lJTIwMTV8ZW58MHx8MHx8fDA%3D',
+            features: [
+                'A17 Pro Chip with 6-core GPU',
+                '48MP Pro camera system',
+                '6.1" Super Retina XDR display',
+                'Dynamic Island innovation',
+                'All-day battery life'
+            ]
+        },
+        'samsung': {
+            name: 'Samsung S24 Ultra',
+            title: 'Samsung Galaxy S24 Ultra',
+            brand: 'SAMSUNG',
+            price: 69999,
+            originalPrice: 79999,
+            category: 'Samsung • Electronics',
+            description: 'Meet the Samsung Galaxy S24 Ultra with revolutionary AI features, pro-grade camera, and the brightest display ever on a Galaxy phone.',
+            image: 'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c2Ftc3VuZyUyMHN8ZW58MHx8MHx8fDA%3D',
+            features: [
+                'Snapdragon 8 Gen 3 Processor',
+                '200MP Adaptive Pixel Sensor',
+                '6.8" Dynamic AMOLED 2X Display',
+                'Galaxy AI Features',
+                'S Pen included'
+            ]
+        },
+        'nike': {
+            name: 'Nike Air Max',
+            title: 'Nike Air Max 270',
+            brand: 'NIKE',
+            price: 4999,
+            originalPrice: 6999,
+            category: 'Nike • Footwear',
+            description: 'Step into comfort and style with Nike Air Max 270. Featuring the tallest Air Max unit yet for all-day comfort and modern design.',
+            image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bmlrZSUyMHNob2VzfGVufDB8fDB8fHww',
+            features: [
+                'Tallest Air Max unit for comfort',
+                'Breathable mesh upper',
+                'Rubber outsole for traction',
+                'Modern, stylish design',
+                'All-day comfort technology'
+            ]
+        },
+        'macbook': {
+            name: 'MacBook Pro',
+            title: 'MacBook Pro 16"',
+            brand: 'APPLE',
+            price: 129999,
+            originalPrice: 149999,
+            category: 'Apple • Electronics',
+            description: 'The most powerful MacBook Pro ever with M3 Max chip, stunning Liquid Retina XDR display, and all-day battery life for professionals.',
+            image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bWFjYm9va3xlbnwwfHwwfHx8MA%3D%3D',
+            features: [
+                'M3 Max chip with 16-core CPU',
+                '16.2" Liquid Retina XDR display',
+                'Up to 22 hours battery life',
+                '140W USB-C Power Adapter',
+                '8TB SSD Storage option'
+            ]
+        }
+    };
+
+    function showProduct(productId) {
+        const product = products[productId];
+        currentProduct = productId;
+
+        // Update active state
+        document.querySelectorAll('.product-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        event.currentTarget.classList.add('active');
+
+        // Update product details
+        document.getElementById('product-img').src = product.image;
+        document.getElementById('product-name').textContent = product.name;
+        document.getElementById('product-category').textContent = product.category;
+        document.getElementById('product-title').textContent = product.title;
+        document.getElementById('product-brand').textContent = product.brand;
+
+        // Update price with discount calculation
+        const discount = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
+        document.querySelector('.current-price').innerHTML =
+            `₹${product.price.toLocaleString()} <span class="original-price">₹${product.originalPrice.toLocaleString()}</span>
+             <span class="discount">${discount}% OFF</span>`;
+
+        document.getElementById('product-description').textContent = product.description;
+
+        // Update features
+        const featuresList = document.getElementById('product-features');
+        featuresList.innerHTML = '';
+        product.features.forEach(feature => {
+            const li = document.createElement('li');
+            li.innerHTML = `<i class="fas fa-check"></i> ${feature}`;
+            featuresList.appendChild(li);
+        });
+    }
+
+    function addToCart() {
+        const product = products[currentProduct];
+        cartCount++;
+        totalAmount += product.price;
+
+        document.getElementById('cart-count').textContent =
+            `Cart: ${cartCount} items | ₹${totalAmount.toLocaleString()}`;
+
+        // Show success message
+        alert(`🎉 ${product.name} added to cart!\n\nTotal: ₹${totalAmount.toLocaleString()}`);
+    }
+
+    function buyNow() {
+        const product = products[currentProduct];
+        alert(`🚀 Ready to buy ${product.name}!\n\nProceeding to checkout...`);
+    }
+
+    // Initialize
+    showProduct('iphone');
+</script>
+</body>
+</html>
